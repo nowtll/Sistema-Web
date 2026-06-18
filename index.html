@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Estoque</title>
+  <style>
+    :root {
+      --bg: #f3f5fb;
+      --card: #ffffff;
+      --primary: #2e5aac;
+      --secondary: #576d9f;
+      --success: #2a9d8f;
+      --danger: #e76f51;
+      --text: #1f2a44;
+      --muted: #61708b;
+      --border: #dce2ef;
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #eef3ff 0%, #f8fafd 100%);
+      color: var(--text);
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 2.4vw, 2.6rem);
+    }
+
+    p.lead {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 640px;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(92, 110, 155, 0.1);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 20px 70px rgba(109, 121, 180, 0.08);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .card strong {
+      display: block;
+      font-size: 2rem;
+      margin-top: 8px;
+      color: var(--text);
+    }
+
+    .form-panel {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 1.4fr 1fr;
+    }
+
+    .panel-group {
+      display: grid;
+      gap: 18px;
+    }
+
+    .form-section {
+      background: var(--card);
+      border: 1px solid rgba(92, 110, 155, 0.1);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .form-section h2 {
+      font-size: 1.1rem;
+      margin-top: 0;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #f8fbff;
+      color: var(--text);
+      font-size: 0.98rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(46, 90, 172, 0.12);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 20px;
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.2s ease;
+    }
+
+    button:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid rgba(92, 110, 155, 0.14);
+    }
+
+    .search-box {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .search-box input {
+      max-width: 360px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid rgba(92, 110, 155, 0.1);
+      border-radius: 24px;
+      padding: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      text-align: left;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid rgba(92, 110, 155, 0.12);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(92, 110, 155, 0.08);
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      color: white;
+      background: var(--secondary);
+    }
+
+    .badge.low { background: #f4a261; }
+    .badge.medium { background: #2a9d8f; }
+
+    .actions-cell {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .actions-cell button {
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      border-radius: 12px;
+    }
+
+    .btn-edit { background: #48bfe3; }
+    .btn-delete { background: #ef476f; }
+
+    .small-note {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    @media (max-width: 960px) {
+      .form-panel { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+      .search-box { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div>
+        <h1>Controle de Estoque</h1>
+        <p class="lead">Cadastre produtos, edite ou exclua itens, busque por nome e acompanhe o estoque com indicadores rápidos.</p>
+      </div>
+    </header>
+
+    <section class="grid grid-3" aria-label="Resumo do estoque">
+      <article class="card">
+        <h2>Total de produtos</h2>
+        <strong id="total-products">0</strong>
+      </article>
+      <article class="card">
+        <h2>Unidades em estoque</h2>
+        <strong id="total-quantity">0</strong>
+      </article>
+      <article class="card">
+        <h2>Valor total</h2>
+        <strong id="total-value">R$ 0,00</strong>
+      </article>
+    </section>
+
+    <section class="form-panel" aria-label="Cadastro de produto">
+      <div class="form-section">
+        <h2>Cadastro de produto</h2>
+        <form id="product-form">
+          <div class="field">
+            <label for="product-name">Nome do produto</label>
+            <input id="product-name" name="name" type="text" placeholder="Ex: Teclado mecânico" required />
+          </div>
+          <div class="field">
+            <label for="product-category">Categoria</label>
+            <select id="product-category" name="category" required>
+              <option value="">Selecione</option>
+              <option>Informática</option>
+              <option>Escritório</option>
+              <option>Casa</option>
+              <option>Outros</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="product-price">Preço unitário (R$)</label>
+            <input id="product-price" name="price" type="number" min="0" step="0.01" placeholder="0.00" required />
+          </div>
+          <div class="field">
+            <label for="product-quantity">Quantidade</label>
+            <input id="product-quantity" name="quantity" type="number" min="1" step="1" placeholder="1" required />
+          </div>
+          <div class="field">
+            <label for="product-description">Descrição</label>
+            <textarea id="product-description" name="description" rows="4" placeholder="Observações extras"></textarea>
+          </div>
+          <div class="actions">
+            <button type="submit" id="save-button">Salvar produto</button>
+            <button type="button" class="secondary" id="reset-button">Limpar formulário</button>
+          </div>
+          <p class="small-note">Os dados ficam salvos automaticamente no navegador e permanecem ao atualizar a página.</p>
+        </form>
+      </div>
+
+      <div class="form-section">
+        <h2>Produtos cadastrados</h2>
+        <div class="search-box">
+          <label for="search-input" class="small-note">Buscar produto</label>
+          <input id="search-input" type="search" placeholder="Nome ou categoria" aria-label="Buscar produto" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Categoria</th>
+                <th>Preço</th>
+                <th>Quantidade</th>
+                <th>Total</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="products-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const storageKey = 'produtosEstoque';
+    const form = document.getElementById('product-form');
+    const nameInput = document.getElementById('product-name');
+    const categoryInput = document.getElementById('product-category');
+    const priceInput = document.getElementById('product-price');
+    const quantityInput = document.getElementById('product-quantity');
+    const descriptionInput = document.getElementById('product-description');
+    const saveButton = document.getElementById('save-button');
+    const resetButton = document.getElementById('reset-button');
+    const searchInput = document.getElementById('search-input');
+    const productsTable = document.getElementById('products-table');
+    const totalProducts = document.getElementById('total-products');
+    const totalQuantity = document.getElementById('total-quantity');
+    const totalValue = document.getElementById('total-value');
+
+    let products = [];
+    let editingIndex = -1;
+
+    function readStorage() {
+      try {
+        const stored = localStorage.getItem(storageKey);
+        return stored ? JSON.parse(stored) : [];
+      } catch (error) {
+        console.error('Erro ao ler storage:', error);
+        return [];
+      }
+    }
+
+    function writeStorage(data) {
+      localStorage.setItem(storageKey, JSON.stringify(data));
+    }
+
+    function formatCurrency(value) {
+      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+    }
+
+    function updateSummary() {
+      const count = products.length;
+      const quantity = products.reduce((sum, item) => sum + item.quantity, 0);
+      const value = products.reduce((sum, item) => sum + item.quantity * item.price, 0);
+      totalProducts.textContent = count;
+      totalQuantity.textContent = quantity;
+      totalValue.textContent = formatCurrency(value);
+    }
+
+    function getStockBadge(quantity) {
+      if (quantity <= 5) return `<span class="badge low">Baixo estoque</span>`;
+      if (quantity <= 15) return `<span class="badge medium">Estável</span>`;
+      return `<span class="badge">Saudável</span>`;
+    }
+
+    function renderTable(query = '') {
+      const search = query.trim().toLowerCase();
+      const filtered = products.filter(prod => {
+        return prod.name.toLowerCase().includes(search) || prod.category.toLowerCase().includes(search) || prod.description.toLowerCase().includes(search);
+      });
+
+      if (!filtered.length) {
+        productsTable.innerHTML = '<tr><td colspan="6" style="padding: 20px 12px; color: var(--muted);">Nenhum produto encontrado.</td></tr>';
+        return;
+      }
+
+      productsTable.innerHTML = filtered.map((prod, index) => {
+        return `
+          <tr>
+            <td>${prod.name}</td>
+            <td>${prod.category}</td>
+            <td>${formatCurrency(prod.price)}</td>
+            <td>${prod.quantity} ${getStockBadge(prod.quantity)}</td>
+            <td>${formatCurrency(prod.price * prod.quantity)}</td>
+            <td class="actions-cell">
+              <button type="button" class="btn-edit" onclick="editProduct(${index})">Editar</button>
+              <button type="button" class="btn-delete" onclick="deleteProduct(${index})">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function resetForm() {
+      form.reset();
+      editingIndex = -1;
+      saveButton.textContent = 'Salvar produto';
+    }
+
+    function fillForm(product) {
+      nameInput.value = product.name;
+      categoryInput.value = product.category;
+      priceInput.value = product.price;
+      quantityInput.value = product.quantity;
+      descriptionInput.value = product.description || '';
+    }
+
+    function clearSearch() {
+      searchInput.value = '';
+      renderTable();
+    }
+
+    function saveProduct(event) {
+      event.preventDefault();
+      const newProduct = {
+        name: nameInput.value.trim(),
+        category: categoryInput.value,
+        price: Number(priceInput.value) || 0,
+        quantity: Number(quantityInput.value) || 0,
+        description: descriptionInput.value.trim(),
+      };
+
+      if (!newProduct.name || !newProduct.category || newProduct.price <= 0 || newProduct.quantity <= 0) {
+        alert('Por favor, preencha todos os campos obrigatórios corretamente.');
+        return;
+      }
+
+      if (editingIndex >= 0) {
+        products[editingIndex] = newProduct;
+        editingIndex = -1;
+        saveButton.textContent = 'Salvar produto';
+      } else {
+        products.push(newProduct);
+      }
+
+      writeStorage(products);
+      updateSummary();
+      renderTable(searchInput.value);
+      form.reset();
+    }
+
+    function editProduct(index) {
+      editingIndex = index;
+      saveButton.textContent = 'Atualizar produto';
+      fillForm(products[index]);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteProduct(index) {
+      const removed = products[index];
+      const confirmRemove = confirm(`Excluir ${removed.name} do estoque?`);
+      if (!confirmRemove) return;
+      products.splice(index, 1);
+      writeStorage(products);
+      updateSummary();
+      renderTable(searchInput.value);
+    }
+
+    window.editProduct = editProduct;
+    window.deleteProduct = deleteProduct;
+
+    form.addEventListener('submit', saveProduct);
+    resetButton.addEventListener('click', () => {
+      resetForm();
+      clearSearch();
+    });
+    searchInput.addEventListener('input', () => renderTable(searchInput.value));
+
+    document.addEventListener('DOMContentLoaded', () => {
+      products = readStorage();
+      updateSummary();
+      renderTable();
+    });
+  </script>
+</body>
+</html>
